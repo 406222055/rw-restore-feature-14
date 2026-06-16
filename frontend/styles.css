@@ -55,6 +55,64 @@ button {
   background-size: cover;
 }
 
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: end;
+  padding: 16px 32px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.04);
+}
+
+.filter-group {
+  display: grid;
+  gap: 6px;
+  min-width: 160px;
+}
+
+.filter-group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: none;
+}
+
+.filter-keyword {
+  flex: 1;
+  min-width: 260px;
+}
+
+.keyword-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.keyword-wrapper input {
+  padding-right: 38px;
+}
+
+.filter-clear {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 30px;
+  min-height: 30px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--muted);
+  background: transparent;
+  border-radius: 6px;
+}
+
+.filter-clear:hover {
+  background: var(--info-bg);
+  color: var(--ink);
+}
+
 .eyebrow {
   margin: 0 0 6px;
   font-size: 12px;
@@ -362,6 +420,10 @@ button:disabled {
   text-align: center;
 }
 
+.empty p {
+  margin-bottom: 16px;
+}
+
 dialog {
   width: min(680px, calc(100vw - 28px));
   padding: 0;
@@ -412,9 +474,18 @@ dialog::backdrop {
 
 @media (max-width: 720px) {
   .topbar,
-  .layout {
+  .layout,
+  .filter-bar {
     padding-left: 16px;
     padding-right: 16px;
+  }
+
+  .filter-group {
+    min-width: calc(50% - 8px);
+  }
+
+  .filter-keyword {
+    min-width: 100%;
   }
 
   .topbar,

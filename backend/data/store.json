@@ -10,7 +10,7 @@
       "contactName": "许老师",
       "contactPhone": "13800001111",
       "createdAt": "2026-06-15T01:20:00.000Z",
-      "updatedAt": "2026-06-15T04:30:00.000Z",
+      "updatedAt": "2026-06-16T01:57:23.205Z",
       "item": {
         "title": "清代地方志残卷",
         "materialType": "古籍",
@@ -41,6 +41,14 @@
           "hours": 3,
           "notes": "完成封面、书口和内页逐页低吸力除尘，已送入低温杀虫柜。",
           "createdAt": "2026-06-15T04:30:00.000Z"
+        },
+        {
+          "id": "tsk-26e03de5-166b-4d1f-add0-ba909982825d",
+          "stage": "????",
+          "operator": "??",
+          "hours": 2,
+          "notes": "???????,????????????",
+          "createdAt": "2026-06-16T01:57:23.205Z"
         }
       ],
       "qc": null,
@@ -109,6 +117,80 @@
         "notes": "已归还档案库，移交单号 JH-20260615-02。",
         "archivedAt": "2026-06-15T03:00:00.000Z"
       }
+    },
+    {
+      "id": "prj-2db94a39-ed4a-40b2-9dfb-f7a84686a0f8",
+      "projectNo": "RW20260616001",
+      "status": "approved",
+      "priority": "urgent",
+      "source": "馆藏抢救",
+      "ownerUnit": "测试馆",
+      "contactName": "测试员",
+      "contactPhone": "13600000000",
+      "createdAt": "2026-06-16T01:56:38.086Z",
+      "updatedAt": "2026-06-16T01:56:38.095Z",
+      "item": {
+        "title": "修复验证测试",
+        "materialType": "古籍",
+        "era": "元代",
+        "volumeCount": 1,
+        "code": "FIX-TEST-001",
+        "damageLevel": "重度",
+        "storagePlace": "测试架"
+      },
+      "assessment": {
+        "damageSummary": "严重破损，需要多道工序。",
+        "plan": "特殊定制修复流程。",
+        "assessor": "测试师",
+        "riskLevel": "高",
+        "assessedAt": "2026-06-16T01:56:38.091Z"
+      },
+      "approval": {
+        "budget": 8000,
+        "expectedDays": 15,
+        "approver": "测试审批",
+        "approvedAt": "2026-06-16T01:56:38.095Z"
+      },
+      "tasks": [],
+      "qc": null,
+      "archive": null
+    },
+    {
+      "id": "prj-a857f5a8-7601-4c6d-9ba4-627c7f1120a4",
+      "projectNo": "RW20260616002",
+      "status": "approved",
+      "priority": "low",
+      "source": "馆藏修复",
+      "ownerUnit": "测试部",
+      "contactName": "测试员",
+      "contactPhone": "13500000000",
+      "createdAt": "2026-06-16T01:57:04.258Z",
+      "updatedAt": "2026-06-16T01:57:04.277Z",
+      "item": {
+        "title": "调试项目",
+        "materialType": "古籍",
+        "era": "明代",
+        "volumeCount": 1,
+        "code": "DEBUG-002",
+        "damageLevel": "轻度",
+        "storagePlace": "测试架"
+      },
+      "assessment": {
+        "damageSummary": "测试",
+        "plan": "测试",
+        "assessor": "测试",
+        "riskLevel": "低",
+        "assessedAt": "2026-06-16T01:57:04.269Z"
+      },
+      "approval": {
+        "budget": 1000,
+        "expectedDays": 5,
+        "approver": "测试",
+        "approvedAt": "2026-06-16T01:57:04.277Z"
+      },
+      "tasks": [],
+      "qc": null,
+      "archive": null
     }
   ]
 }

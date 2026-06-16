@@ -236,9 +236,11 @@ function getDashboard(store) {
     .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
     .map(buildProjectView);
   const active = projects.filter(item => !['archived', 'paused'].includes(item.status));
+  const ownerUnits = Array.from(new Set(store.projects.map(item => item.ownerUnit).filter(Boolean))).sort();
   return {
     statuses: statusLabels,
     materialTypes,
+    ownerUnits,
     stats: {
       total: projects.length,
       active: active.length,

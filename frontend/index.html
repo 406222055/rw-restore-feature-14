@@ -13,10 +13,31 @@
         <h1>古籍/档案修复项目管理</h1>
       </div>
       <div class="top-actions">
-        <select id="statusFilter" aria-label="按状态筛选"></select>
         <button id="refreshBtn" class="secondary-btn" type="button">刷新</button>
       </div>
     </header>
+
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label for="statusFilter">项目状态</label>
+        <select id="statusFilter" aria-label="按状态筛选"></select>
+      </div>
+      <div class="filter-group">
+        <label for="materialTypeFilter">载体类型</label>
+        <select id="materialTypeFilter" aria-label="按载体类型筛选"></select>
+      </div>
+      <div class="filter-group">
+        <label for="ownerUnitFilter">送修单位</label>
+        <select id="ownerUnitFilter" aria-label="按送修单位筛选"></select>
+      </div>
+      <div class="filter-group filter-keyword">
+        <label for="keywordFilter">关键词</label>
+        <div class="keyword-wrapper">
+          <input id="keywordFilter" type="search" placeholder="题名、馆藏号、联系人、年代、位置..." aria-label="关键词搜索" />
+          <button id="clearFiltersBtn" class="icon-btn filter-clear" type="button" title="清除所有筛选">×</button>
+        </div>
+      </div>
+    </div>
 
     <main class="layout">
       <section class="workspace">

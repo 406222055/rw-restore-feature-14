@@ -1,6 +1,38 @@
+const FILTER_STORAGE_KEY = 'rw-restore-filters-v1';
+
+const defaultFilters = () => ({
+  status: 'all',
+  materialType: 'all',
+  ownerUnit: 'all',
+  keyword: ''
+});
+
+function loadFiltersFromStorage() {
+  try {
+    const saved = localStorage.getItem(FILTER_STORAGE_KEY);
+    if (!saved) return defaultFilters();
+    const parsed = JSON.parse(saved);
+    return { ...defaultFilters(), ...parsed };
+  } catch {
+    return defaultFilters();
+  }
+}
+
+function saveFiltersToStorage() {
+  try {
+    localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify({
+      status: state.filters.status,
+      materialType: state.filters.materialType,
+      ownerUnit: state.filters.ownerUnit,
+      keyword: state.filters.keyword
+    }));
+  } catch {
+  }
+}
+
 const state = {
   dashboard: null,
-  statusFilter: 'all',
+  filters: loadFiltersFromStorage(),
   pendingSubmit: null
 };
 
@@ -12,6 +44,10 @@ const money = new Intl.NumberFormat('zh-CN', {
 
 const els = {
   statusFilter: document.querySelector('#statusFilter'),
+  materialTypeFilter: document.querySelector('#materialTypeFilter'),
+  ownerUnitFilter: document.querySelector('#ownerUnitFilter'),
+  keywordFilter: document.querySelector('#keywordFilter'),
+  clearFiltersBtn: document.querySelector('#clearFiltersBtn'),
   refreshBtn: document.querySelector('#refreshBtn'),
   intakeForm: document.querySelector('#intakeForm'),
   formMessage: document.querySelector('#formMessage'),
@@ -70,22 +106,100 @@ function badgeClass(project) {
   return '';
 }
 
+function getFilteredProjects() {
+  if (!state.dashboard) return [];
+  const { status, materialType, ownerUnit, keyword } = state.filters;
+  const kw = keyword.trim().toLowerCase();
+
+  return state.dashboard.projects.filter(project => {
+    if (status !== 'all' && project.status !== status) return false;
+    if (materialType !== 'all' && project.item.materialType !== materialType) return false;
+    if (ownerUnit !== 'all' && project.ownerUnit !== ownerUnit) return false;
+    if (kw) {
+      const haystack = [
+        project.projectNo,
+        project.item?.title,
+        project.item?.code,
+        project.ownerUnit,
+        project.contactName,
+        project.contactPhone,
+        project.item?.era,
+        project.item?.storagePlace,
+        project.assessment?.damageSummary,
+        project.assessment?.plan,
+        ...(project.tasks || []).map(t => `${t.stage} ${t.operator} ${t.notes}`)
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      if (!haystack.includes(kw)) return false;
+    }
+    return true;
+  });
+}
+
+function hasAnyFilter() {
+  const f = state.filters;
+  return f.status !== 'all' || f.materialType !== 'all' || f.ownerUnit !== 'all' || f.keyword.trim() !== '';
+}
+
 async function loadDashboard() {
   state.dashboard = await request('/api/dashboard');
   render();
 }
 
 function renderStatusOptions() {
-  const current = state.statusFilter;
+  const validStatuses = Object.keys(state.dashboard.statuses);
+  const currentValid = validStatuses.includes(state.filters.status) || state.filters.status === 'all';
   els.statusFilter.innerHTML = [
     '<option value="all">全部状态</option>',
-    ...Object.entries(state.dashboard.statuses).map(([value, label]) => `<option value="${value}">${label}</option>`)
+    ...Object.entries(state.dashboard.statuses).map(([value, label]) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`)
   ].join('');
-  els.statusFilter.value = current;
+  els.statusFilter.value = currentValid ? state.filters.status : 'all';
+  if (!currentValid) state.filters.status = 'all';
+}
+
+function renderMaterialTypeOptions() {
+  const list = state.dashboard.materialTypes || [];
+  const currentValid = list.includes(state.filters.materialType) || state.filters.materialType === 'all';
+  els.materialTypeFilter.innerHTML = [
+    '<option value="all">全部载体</option>',
+    ...list.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`)
+  ].join('');
+  els.materialTypeFilter.value = currentValid ? state.filters.materialType : 'all';
+  if (!currentValid) state.filters.materialType = 'all';
+}
+
+function renderOwnerUnitOptions() {
+  const list = state.dashboard.ownerUnits || [];
+  const currentValid = list.includes(state.filters.ownerUnit) || state.filters.ownerUnit === 'all';
+  els.ownerUnitFilter.innerHTML = [
+    '<option value="all">全部单位</option>',
+    ...list.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`)
+  ].join('');
+  els.ownerUnitFilter.value = currentValid ? state.filters.ownerUnit : 'all';
+  if (!currentValid) state.filters.ownerUnit = 'all';
+}
+
+function renderKeywordInput() {
+  els.keywordFilter.value = state.filters.keyword;
+}
+
+function computeStats(projects) {
+  const active = projects.filter(item => !['archived', 'paused'].includes(item.status));
+  return {
+    total: projects.length,
+    active: active.length,
+    waitingAssessment: projects.filter(item => item.status === 'intake').length,
+    restoring: projects.filter(item => ['approved', 'restoring', 'qc'].includes(item.status)).length,
+    archived: projects.filter(item => item.status === 'archived').length,
+    budget: projects.reduce((sum, item) => sum + (item.approval?.budget || 0), 0),
+    hours: projects.reduce((sum, item) => sum + item.totalHours, 0)
+  };
 }
 
 function renderStats() {
-  const stats = state.dashboard.stats;
+  const stats = computeStats(getFilteredProjects());
   els.totalProjects.textContent = stats.total;
   els.activeProjects.textContent = stats.active;
   els.waitingAssessment.textContent = stats.waitingAssessment;
@@ -96,12 +210,22 @@ function renderStats() {
 }
 
 function renderProjects() {
-  const projects = state.dashboard.projects.filter(project => {
-    return state.statusFilter === 'all' || project.status === state.statusFilter;
-  });
+  const projects = getFilteredProjects();
 
   if (!projects.length) {
-    els.projectList.innerHTML = '<div class="empty">当前筛选下没有项目</div>';
+    const resetButton = hasAnyFilter()
+      ? `<button class="primary-btn" id="resetAllFiltersBtn" type="button">清除筛选，查看全部项目</button>`
+      : '';
+    els.projectList.innerHTML = `
+      <div class="empty">
+        <p>${hasAnyFilter() ? '当前筛选下没有项目，试试调整筛选条件？' : '暂无项目'}</p>
+        ${resetButton}
+      </div>
+    `;
+    if (hasAnyFilter()) {
+      const btn = document.querySelector('#resetAllFiltersBtn');
+      if (btn) btn.addEventListener('click', resetAllFilters);
+    }
     return;
   }
 
@@ -164,8 +288,23 @@ function renderProjects() {
 function render() {
   if (!state.dashboard) return;
   renderStatusOptions();
+  renderMaterialTypeOptions();
+  renderOwnerUnitOptions();
+  renderKeywordInput();
   renderStats();
   renderProjects();
+}
+
+function rerenderFiltered() {
+  renderStats();
+  renderProjects();
+  saveFiltersToStorage();
+}
+
+function resetAllFilters() {
+  state.filters = defaultFilters();
+  saveFiltersToStorage();
+  render();
 }
 
 function formValues(form) {
@@ -313,11 +452,34 @@ async function submitAction(event) {
   }
 }
 
-els.refreshBtn.addEventListener('click', loadDashboard);
+let keywordDebounce = null;
+
 els.statusFilter.addEventListener('change', event => {
-  state.statusFilter = event.target.value;
-  renderProjects();
+  state.filters.status = event.target.value;
+  rerenderFiltered();
 });
+
+els.materialTypeFilter.addEventListener('change', event => {
+  state.filters.materialType = event.target.value;
+  rerenderFiltered();
+});
+
+els.ownerUnitFilter.addEventListener('change', event => {
+  state.filters.ownerUnit = event.target.value;
+  rerenderFiltered();
+});
+
+els.keywordFilter.addEventListener('input', event => {
+  const value = event.target.value;
+  clearTimeout(keywordDebounce);
+  keywordDebounce = setTimeout(() => {
+    state.filters.keyword = value;
+    rerenderFiltered();
+  }, 200);
+});
+
+els.clearFiltersBtn.addEventListener('click', resetAllFilters);
+els.refreshBtn.addEventListener('click', loadDashboard);
 els.intakeForm.addEventListener('submit', submitIntake);
 els.projectList.addEventListener('click', handleProjectAction);
 els.actionForm.addEventListener('submit', submitAction);
